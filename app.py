@@ -59,7 +59,7 @@ class Placement_Drive(db.Model):
     location = db.Column(db.String)
     interview_mode = db.Column(db.String) # Online / In-person
     application_deadline = db.Column(db.String)
-    status = db.Column(db.String, default = "PENDING") # PENDING / APPROVED / REJECTED
+    status = db.Column(db.String, default = "PENDING") # PENDING / APPROVED / REJECTED / COMPLETED
     created_on = db.Column(db.String, default = datetime.now().strftime("%Y-%m-%d"))
     closed_on = db.Column(db.String)
     company = db.relationship("Company", back_populates = "drives")
@@ -138,23 +138,192 @@ def admin_dashboard():
         flash("Not an Admin, login to continue!")
         return redirect(url_for("admin_login"))
     
-    pending_companies = Company.query.filter_by(approval_status = "PENDING").all()
-    approved_companies = Company.query.filter_by(approval_status = "APPROVED").all()
-    students = Student.query.all()
-    return render_template("admin_dashboard.html",pending_companies = pending_companies, approved_companies = approved_companies, students = students)
+    query = request.args.get("query", " ").strip()
 
-@app.route("/admin/approve/<int:company_id>")
-def approve_company(company_id):
+    search_students = []
+    search_companies = []
+    if query:
+        search_students = Student.query.filter(
+            (Student.student_name.ilike(f"%{query}%")) |
+            (Student.student_email.ilike(f"%{query}%")) |
+            (Student.student_id == int(query) if query.isdigit() else False)
+            ).all()
+
+        search_companies = Company.query.filter(
+            Company.company_name.ilike(f"%{query}")
+        ).all()
+    
+    all_companies = Company.query.filter(Company.approval_status.not_in(["PENDING","REJECTED"])).all()
+    pending_companies = Company.query.filter_by(approval_status = "PENDING").all()
+    students = Student.query.all()
+    pending_drives = Placement_Drive.query.filter_by(status = "PENDING").all()
+    ongoing_drives = Placement_Drive.query.filter_by(status = "APPROVED").all()
+    completed_drives = Placement_Drive.query.filter_by(status = "COMPLETED").all()
+    all_applications = Application.query.all()
+    all_placements = Placement.query.all()
+    
+    return render_template("admin_dashboard.html", 
+                           all_companies = all_companies, 
+                           pending_companies = pending_companies, 
+                           students = students, 
+                           pending_drives = pending_drives,
+                           ongoing_drives = ongoing_drives,
+                           completed_drives = completed_drives,
+                           all_applications = all_applications,
+                           all_placements = all_placements,
+                           query = query,
+                           search_students = search_students,
+                           search_companies = search_companies,
+                           total_students = Student.query.count(),
+                           total_companies = Company.query.filter(Company.approval_status.not_in(["REJECTED"])).count(),
+                           total_drives = Placement_Drive.query.filter(Placement_Drive.status.not_in(["REJECTED", "COMPLETED"])).count(),
+                           total_applications = Application.query.count())
+
+@app.route("/admin/company/<action>/<int:company_id>", methods = ['GET', 'POST'])
+def admin_company_actions(company_id, action):
     if session.get("role") != "admin":
         flash("Not an Admin, login to continue!")
         return redirect(url_for("admin_login"))
     
     existing_company = Company.query.get(company_id)
-    if existing_company: 
-        existing_company.approval_status = "APPROVED"
-        db.session.commit()
 
+    if not existing_company:
+        flash("Company not found!")
+        return redirect(url_for("admin_dashboard"))
+    
+    if action == "approve":
+        existing_company.approval_status = "APPROVED"
+        flash("Company Approved!")
+    
+    elif action == "reject":
+        existing_company.approval_status = "REJECTED"
+        flash("Company rejected!")
+    
+    elif action == "blacklist":
+        existing_company.is_company_blacklisted = True
+        existing_company.approval_status = "BLACKLISTED"
+        flash("Company blacklisted!")
+    
+    #elif action == "deactivate":
+        #existing_company.approval_status = "DEACTIVATED"
+        #flash("Company Deactivated")
+    
+    elif action == "delete":
+        db.session.delete(existing_company)
+        flash("Company Deleted!")
+    
+    elif action == "edit":
+        if request.method == "POST":
+            existing_company.company_name = request.form["company_name"]
+            existing_company.company_email = request.form["company_email"]
+            existing_company.hr_contact = request.form["hr_contact"]
+            existing_company.website = request.form["website"]
+            db.session.commit()
+            flash("Company updated successfully!")
+            return redirect(url_for("admin_dashboard"))
+        
+        return render_template("edit_company.html", company = existing_company)
+    
+    db.session.commit()
     return redirect(url_for("admin_dashboard"))
+
+@app.route("/admin/student/<action>/<int:student_id>")
+def admin_student_actions(student_id, action):
+    if session.get("role") != "admin":
+        flash("Not an Admin, login to continue!")
+        return redirect(url_for("admin_login"))
+    
+    existing_student = Student.query.get(student_id)
+
+    if not existing_student:
+        flash("Student not found!")
+        return redirect(url_for("admin_dashboard"))
+    
+    if action == "blacklist":
+        existing_student.is_student_blacklisted = True
+        flash("Student Blacklisted!")
+    
+    elif action == "delete":
+        db.session.delete(existing_student)
+        flash("Student Deleted!")
+    
+    elif action == "edit":
+        if request.method == "POST":
+            existing_student.student_name = request.form["student_name"]
+            existing_student.student_email = request.form["student_email"]
+            existing_student.student_department = request.form["department"]
+            existing_student.student_skills = request.form["skills"]
+            db.session.commit()
+            flash("Student updated successfully!")
+            return redirect(url_for("admin_dashboard"))
+        
+        return render_template("edit_student.html", student = existing_student)
+    
+    db.session.commit()
+    return redirect(url_for("admin_dashboard"))
+
+@app.route("/admin/drive/<action>/<int:drive_id>")
+def admin_drive_actions(drive_id, action):
+    if session.get("role") != "admin":
+        flash("Not an Admin, login to continue!")
+        return redirect(url_for("admin_login"))
+    
+    existing_drive = Placement_Drive.query.get(drive_id)
+
+    if not existing_drive:
+        flash("Drive not found!")
+        return redirect(url_for("admin_dashboard"))
+    
+    if action == "approve":
+        existing_drive.status = "APPROVED"
+        flash("Drive approved!")
+    
+    if action == "reject":
+        existing_drive.status = "REJECTED"
+        flash("Drive rejected!")
+    
+    if action == "complete":
+        existing_drive.status = "COMPLETED"
+        existing_drive.closed_on = datetime.now().strftime("%Y-%m-%d")
+        flash("Drive marked as completed!")
+    
+    elif action == "view":
+        return redirect(url_for("view_drive", drive_id = drive_id))
+    
+    db.session.commit()
+    return redirect(url_for("admin_dashboard"))
+
+@app.route("/admin/application/<action>/<int:application_id>")
+def admin_application_action(application_id, action):
+    if session.get("role") != "admin":
+        flash("Not an Admin, login to continue!")
+        return redirect(url_for("admin_login"))
+    
+    existing_application = Application.query.get(application_id)
+
+    if not existing_application:
+        flash("Application not found!")
+        return redirect(url_for("admin_dashboard"))
+    
+    if action == "view":
+        return render_template("application_details.html", application = application_id)
+    
+    return redirect(url_for("admin_dashboard"))
+
+
+@app.route("/admin/view_drive/<int:drive_id>")
+def view_details(drive_id):
+    if session.get("role") != "admin":
+        flash("Not an Admin, login to continue!")
+        return redirect(url_for("admin_login"))
+    
+    existing_drive = Placement_Drive.query.get(drive_id)
+
+    if not existing_drive:
+        flash("Drive not found!")
+        return redirect(url_for("admin_dashboard"))
+    
+    return render_template("view_details.html", drive = drive_id)
 
 #--------------------------------------------------------STUDENT_ROUTES--------------------------------------------------------#
 
@@ -164,13 +333,19 @@ def student_register():
         name = request.form["name"]
         email = request.form["email"]
         password = request.form["password"]
+        department = request.form["department"]
+        skills = request.form["skills"]
+        resume_file = request.files["resume"]
+
+        resume_filename = resume_file.filename
+        resume_file.save("static/resume" + resume_filename)
 
         existing_student = Student.query.filter_by(student_email = email).first()
         if existing_student:
             flash("Student already exists")
             return redirect(url_for("student_register"))
         
-        student = Student(student_name = name, student_email = email, student_password = password)
+        student = Student(student_name = name, student_email = email, student_password = password, department = department, skills = skills, resume = resume_filename)
         db.session.add(student)
         db.session.commit()
 
@@ -213,13 +388,15 @@ def company_register():
         name = request.form["name"]
         email = request.form["email"]
         password = request.form["password"]
+        hr_contact = request.form["hr_contact"]
+        website = request.form["website"]
 
         existing_company = Company.query.filter_by(company_email = email).first()
         if existing_company:
             flash("Company already exists")
             return redirect(url_for("company_register"))
         
-        company = Company(company_name = name, company_email = email, company_password = password, approval_status = "PENDING")
+        company = Company(company_name = name, company_email = email, company_password = password, hr_contact = hr_contact, website = website, approval_status = "PENDING")
         db.session.add(company)
         db.session.commit()
 
