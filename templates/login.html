@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div style="margin-top:80px; padding:20px;">
+
+    <h2>{{ role.capitalize() }} Login</h2>
+
+    <form method="POST">
+
+        {% if role == "admin" %}
+            <label>Username</label>
+            <input type="text" name="username" required>
+        {% else %}
+            <label>Email ID</label>
+            <input type="text" name="email" required>
+        {% endif %}
+
+        <br><br>
+
+        <label>Password</label>
+        <input type="password" name="password" required>
+
+        <br><br>
+
+        <button type="submit">Login</button>
+
+    </form>
+
+    {% if role != "admin" %}
+        <p>
+            Don't have an account?
+            <a href="/{{ role }}/register">Register</a>
+        </p>
+    {% endif %}
+
+</div>
+
+{% endblock %}

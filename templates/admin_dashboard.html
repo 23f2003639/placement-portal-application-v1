@@ -1,0 +1,552 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+
+    body
+    {
+    font-family:"Arial", sans-serif;
+    }
+
+    .container{
+        max-width:1000px;
+        margin:auto;
+        padding:20px;
+    }
+
+    .section{
+        margin-bottom: 40px;
+    }
+
+    .header{
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        margin-bottom:30px;
+    }
+
+    .search-btn 
+    {
+        padding:10px 15px;
+        background:#43b4ff;
+        color:white;
+        border:none;
+        box-shadow:0px 4px 8px rgba(0, 0, 0, 0.2);
+        border-radius:8px;
+        margin-left:15px;
+        cursor:pointer;
+    }
+
+    .search-create input
+    {
+        padding:10px;
+        width:300px;
+        box-shadow:0px 4px 8px rgba(0, 0, 0, 0.2);
+        border-radius:8px;
+        border:1px solid #aaa;
+    }
+
+    .stats-grid
+    {
+        display:flex;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-bottom: 40px;
+    }
+
+    .stats-card
+    {
+        flex: 1;
+        min-width: 180px;
+        padding: 20px;
+        border-radius: 12px;
+        text-align: center;
+        color: white;
+        box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .stats-card p
+    {
+        margin: 5px 0 0 0;
+        font-size: 14px;
+    }
+
+    .stats-card h2
+    {
+        font-size: 36px;
+        margin: 0;
+    }
+
+    .blacklist 
+    {
+        background:#000000;
+        color:white;
+    }
+
+    .deactivate
+    {
+        background: #464646;
+        color : white;
+    }
+
+    .delete
+    {
+        background: #787878;
+        color: white;
+    }
+
+    .approve{
+        background: rgb(52, 237, 52);
+        color: white;
+    }
+
+    .reject
+    {
+        background: red;
+        color: white;
+    }
+
+    .complete
+    {
+        background: rgb(255, 198, 66);
+        color: white;
+    }
+
+    .view
+    {
+        background: rgb(47, 216, 222);
+        color: white;
+    }
+
+    .edit
+    {
+        background: rgb(137, 61, 237);
+        color: white;
+    }
+
+    table 
+    {
+        width:100%;
+        border-collapse:collapse;
+        background:#fff;
+        border:1px solid #ccc;
+        box-shadow:0px 4px 8px rgba(0, 0, 0, 0.2);
+        border-radius:12px;
+        overflow:hidden;
+    }
+
+    table th, table td {
+        padding: 15px;
+        border-bottom: 1px solid #ddd;
+        text-align: center;
+        font-size: 15px;
+    }
+
+    table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .actions a 
+    {
+        display: inline-block;
+        padding: 10px 15px;
+        border-radius: 8px;
+        border: none;
+        box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
+        cursor: pointer;
+        margin-left: 10px;
+        font-size: 14px;
+        text-decoration: none;   /* removes underline */
+        color: white;            /* default text color */
+    }
+
+</style>
+
+<div class="container" style="margin-top:80px; padding:20px;">
+
+    <div class="header">
+        <h1>Welcome Admin!!</h1>
+
+        <form action="/admin_dashboard" method="GET" class="search-create">
+            <input type="text" name="query" value="{{ query }}" placeholder="Student, Company...">
+            <button class="search-btn" type="submit">Search</button>
+        </form>
+
+    </div>
+
+    {% if query %}
+    <div class = "section">
+        <h3>Search Results for "{{ query }}"</h3>
+
+        {% if search_students %}
+        <p><strong>Students</strong></p>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Department</th>
+                    <th>Skills</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in search_students %}
+                <tr>
+                    <td>{{ s.student_id }}</td>
+                    <td>{{ s.student_name }}</td>
+                    <td>{{ s.student_email }}</td>
+                    <td>{{ s.department }}</td>
+                    <td>{{ s.skills }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+
+        {% if search_companies %}
+        <p><strong>Students</strong></p>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Website</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in search_companies %}
+                <tr>
+                    <td>{{ c.company_id }}</td>
+                    <td>{{ c.company_name }}</td>
+                    <td>{{ c.company_email }}</td>
+                    <td>{{ c.website }}</td>
+                    <td>{{ c.approval_status }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+
+        {% if not search_students and not search_companies %}
+        <p>No results found for "{{ query }}"</p>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <div class = "stats-grid">
+        <div class = "stats-card" style = "background: #4e73df;">
+            <h2>{{ total_students }}</h2>
+            <p>Total Students</p>
+        </div>
+        <div class = "stats-card" style = "background: #1cc88a;">
+            <h2>{{ total_companies }}</h2>
+            <p>Total Companies</p>
+        </div>
+        <div class = "stats-card" style = "background: #f6c23e;">
+            <h2>{{ total_drives }}</h2>
+            <p>Total Drives</p>
+        </div>
+        <div class = "stats-card" style = "background: #e74a3b;">
+            <h2>{{ total_applications }}</h2>
+            <p>Total Applications</p>
+        </div>
+    </div>
+
+    <div class = "section">
+        <h3>Pending Company Applications</h3>
+        <br>
+        <table>
+            <thead>
+                <tr>
+                    <th>Company Name</th>
+                    <th>Email</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for company in pending_companies %}
+                <tr>
+                    <td>{{ company.company_name }}</td>
+                    <td>{{ company.company_email }}</td>
+                    <td class="actions">
+                        <a href="/admin/company/approve/{{ company.company_id }}" class = "approve">Approve</a>
+                        <a href="/admin/company/reject/{{ company.company_id }}" class = "reject">Reject</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            
+                {% if pending_companies | length == 0 %}
+                <tr>
+                <td colspan="3">No pending applications</td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class = "section">
+        <h3>Pending Drive Applications</h3>
+        <br>
+        <table>
+            <thead>
+                <tr>
+                    <th>Job Title</th>
+                    <th>Company</th>
+                    <th>Deadline</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for drive in pending_drives %}
+                <tr>
+                    <td>{{ drive.job_title }}</td>
+                    <td>{{ drive.company.company_name }}</td>
+                    <td>{{ drive.application_deadline }}</td>
+                    <td class="actions">
+                        <a href="/admin/drive/approve/{{ drive.drive_id }}" class = "approve">Approve</a>
+                        <a href="/admin/drive/reject/{{ drive.drive_id }}" class = "reject">Reject</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            
+                {% if pending_drives | length == 0 %}
+                <tr>
+                <td colspan="4">No pending applications</td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+    
+    <div class = "section">
+        <h3>Registered Companies</h3>
+        <br>
+        <table>
+            <thead>
+                <tr>
+                    <th>Company Name</th>
+                    <th>Email</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for company in all_companies %}
+
+                <tr>
+
+                    <td>{{ company.company_name }}
+                    {% if company.is_company_blacklisted %}
+                    <span style="background:#ff3b3b; color:white; padding:4px 8px;
+                    border-radius:6px; font-size:12px;">
+                    ⚠ Blacklisted
+                    </span>
+                    {% elif company.approval_status == "DEACTIVATED" %}
+                    <span style="background:#313131; color:white; padding:4px 8px;
+                    border-radius:6px; font-size:12px;">
+                    ⚠ Deactivated
+                    </span>
+                    {% endif %}
+                    </td>
+                    <td>{{ company.company_email }}</td>
+                    <td>{{ company.approval_status }}</td>
+                    <td class="actions">
+                        <a href = "/admin/company/edit/{{company.company_id}}" class = "edit">Edit</a>
+                        <a href = "/admin/company/blacklist/{{ company.company_id }}" class = "blacklist">Blacklist</a>
+                        <a href = "/admin/company/deactivate/{{company.company_id}}" class = "deactivate">Deactivate</a>
+                        <a href = "/admin/company/delete/{{company.company_id}}" class = "delete">Delete</a>
+                    </td>
+                </tr>
+                {% endfor %}
+
+                {% if all_companies | length == 0 %}
+                <tr>
+                <td colspan="4">No approved companies</td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section">
+        <h3>Registered Students</h3>
+        <br>
+        <table>
+            <thead>
+                <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Department</th>
+                <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in students %}
+                <tr>
+                    <td>{{ student.student_name }}
+                        {% if student.is_student_blacklisted %}
+                            <span style="background:#ff3b3b; color:white; padding:4px 8px;
+                            border-radius:6px; font-size:12px;">
+                                ⚠ Blacklisted
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td>{{ student.student_email }}</td>
+                    <td>{{ student.department }}</td>
+                    <td class = "actions">
+                        <a href = "/admin/student/edit/{{student.student_id}}" class = "edit">Edit</a>
+                        <a href = "/admin/student/blacklist/{{ student.student_id }}" class = "blacklist">Blacklist</a>
+                        <a href = "/admin/student/delete/{{student.student_id}}" class = "delete">Delete</a>
+                    </td>
+                </tr>
+                {% endfor %}
+
+                {% if students | length == 0 %}
+                <tr>
+                <td colspan="4">No students registered</td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div> 
+    
+    
+
+    <div class = "section">
+        <h3>Ongoing Drives</h3>
+        <br>
+        <table>
+            <thead>
+                <tr>
+                    <th>Sr.No</th>
+                    <th>Job Title</th>
+                    <th>Company</th>
+                    <th>Deadline</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for drive in ongoing_drives %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ drive.job_title }}</td>
+                    <td>{{ drive.company.company_name }}</td>
+                    <td>{{ drive.application_deadline }}</td>
+                    <td class = "actions">
+                        <a href = "/admin/drive/complete/{{ drive.drive_id }}" class = "complete">Mark Complete</a>
+                        <a href = "/admin/drive/view/{{ drive.drive_id }}" class = "view">View Details</a>
+                    </td>
+                </tr>
+                {% endfor %}
+                {% if ongoing_drives | length == 0 %}
+                <tr>
+                <td colspan="5">No ongoing drives</td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class = "section">
+        <h3>Completed Drives</h3>
+        <br>
+        <table>
+            <thead>
+                <tr>
+                    <th>Sr.No</th>
+                    <th>Job Title</th>
+                    <th>Company</th>
+                    <th>Closed On</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for drive in completed_drives %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ drive.job_title }}</td>
+                    <td>{{ drive.company.company_name }}</td>
+                    <td>{{ drive.closed_on }}</td>
+                </tr>
+                {% endfor %}
+                {% if completed_drives | length == 0 %}
+                <tr>
+                <td colspan="4">No completed drives</td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+    
+    <div class = "section">
+        <h3>Student Applications</h3>
+        <br>
+        <table>
+            <thead>
+                <tr>
+                    <th>Sr.No</th>
+                    <th>Student</th>
+                    <th>Job Title</th>
+                    <th>Company Name</th>
+                    <th>Applied On</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for app in all_applications %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ app.student.student_name }}</td>
+                    <td>{{ app.drive.job_title }}</td>
+                    <td>{{ app.drive.company.company_name }}</td>
+                    <td>{{ app.applied_on }}</td>
+                    <td>{{ app.status}}</td>
+                </tr>
+                {% endfor %}
+                {% if all_applications | length == 0 %}
+                <tr>
+                <td colspan="6">No applications yet</td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class = "section">
+        <h3>Placement History</h3>
+        <br>
+        <table>
+            <thead>
+                <tr>
+                    <th>Sr.No</th>
+                    <th>Student</th>
+                    <th>Job Title</th>
+                    <th>Company Name</th>
+                    <th>Salary</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for placement in all_placements %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ placement.student.student_name }}</td>
+                    <td>{{ placement.job_title }}</td>
+                    <td>{{ placement.company_name }}</td>
+                    <td>{{ placement.salary }}</td>
+                </tr>
+                {% endfor %}
+                {% if all_placements | length == 0 %}
+                <tr>
+                <td colspan="6">No placement records</td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}
