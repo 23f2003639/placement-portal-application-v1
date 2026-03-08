@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    body
+    {
+        font-family: "Arial", sans-serif;
+    }
+
+    .container
+    {
+        max-width: 600px;
+        margin: 100px auto 40px auto;
+        padding: 35px;
+        border-radius: 12px;
+        box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .container h2
+    {
+        margin-bottom: 25px;
+        color: #333;
+        border-left: 4px solid rgb(59, 173, 255);
+        padding-left: 10px;
+    }
+
+    .info-group
+    {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        font-size: 15px;
+        color: #999999;
+    }
+
+    .info-group:last-of-type
+    {
+        border-bottom: none;
+    }
+
+    .info-group span:first-child
+    {
+        font-weight: bold;
+        color: rgb(47, 47, 47);
+    }
+
+    .form-group
+    {
+        margin-top: 25px;
+    }
+
+    .form-group label
+    {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: bold;
+        color: rgb(35, 35, 35);
+        font-size: 15px;
+    }
+
+    .form-group select
+    {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        font-size: 14px;
+        background: rgb(244, 244, 244);
+    }
+
+    .row
+    {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .a, .save
+    {
+        padding: 12px 25px;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+        text-decoration: none;
+    }
+
+    .save
+    {
+        background: rgb(73, 232, 33);
+    }
+
+    .resume
+    {
+        background: rgb(59, 232, 255);
+    }
+
+    .back
+    {
+        background: rgb(113, 113, 113);
+    }
+</style>
+
+<div class = "container">
+    <h2>Student Application</h2>
+
+    <div class = "info-group">
+        <span>Student Name</span>
+        <span>{{ application.student.student_name }}</span>
+    </div>
+
+    <div class = "info-group">
+        <span>Email</span>
+        <span>{{ application.student.student_email }}</span>
+    </div>
+
+    <div class = "info-group">
+        <span>Department</span>
+        <span>{{ application.student.department }}</span>
+    </div>
+
+    <div class = "info-group">
+        <span>Skills</span>
+        <span>{{ application.student.skills }}</span>
+    </div>
+
+    <div class = "info-group">
+        <span>Drive</span>
+        <span>{{ application.drive.job_title }}</span>
+    </div>
+
+    <div class = "info-group">
+        <span>Drive</span>
+        <span>{{ application.drive.job_title }}</span>
+    </div>
+
+    <div class = "info-group">
+        <span>Applied On</span>
+        <span>{{ application.applied_on }}</span>
+    </div>
+
+    <div class = "info-group">
+        <span>Current Status</span>
+        <span><strong>{{ application.status }}</strong></span>
+    </div>
+
+    <form method = "POST" action = "/company/review/{{ application.application_id }}">
+        <div class = "form-group">
+            <select name = "status">
+                <option value = "Applied" {% if application.status == "Applied" %}selected{% endif %}>Applied</option>
+                <option value = "Shortlisted" {% if application.status == "Shortlisted" %}selected{% endif %}>Shortlisted</option>
+                <option value = "Selected" {% if application.status == "Selected" %}selected{% endif %}>Selected</option>
+                <option value = "Rejected" {% if application.status == "Rejected" %}selected{% endif %}>Rejected</option>
+            </select>
+        </div>
+
+        <div class = "row">
+            <button type = "submit" class = "save">Save Status</button>
+            {% if application.student.resume %}
+            <d href = "/static/resume/{{ application.student.resume }}" target = "_blank" class = "resume">View Resume</d>
+            {% endif %}
+            <a href = "/company/applications/{{ application.drive_id }}" class = "back">Back</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

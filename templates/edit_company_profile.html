@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+    body
+    {
+        font-family: "Arial", sans-serif;
+    }
+    .container
+    {
+        max-width: 600px;
+        margin:100px auto;
+        background: #fff;
+        padding: 35px;
+        border-radius: 12px;
+        box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+        margin-top: 190px;
+    }
+
+    .form-group
+    {
+        margin-bottom: 18px;
+    }
+
+    .form-group label
+    {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: bold;
+    }
+    
+    .form-group input
+    {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+    }
+
+    .save
+    {
+        background: rgb(105, 228, 105);
+        color: white;
+        padding: 12px 25px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+
+    .cancel
+    {
+        background: rgb(188, 188, 188);
+        color: white;
+        padding: 12px 25px;
+        border-radius: 8px;
+        text-decoration: none;
+        margin-left: 10px;
+    }
+</style>
+
+<div class = "container">
+    <h2>Edit Company Profile</h2>
+    <form method = "POST" action = "/company/edit_profile">
+        <div class = "form-group">
+            <label>Company Name</label>
+            <input type = "text" name = "company_name" value = "{{ company.company_name }}">
+        </div>
+        <div class = "form-group">
+            <label>HR Contact</label>
+            <input type = "text" name = "hr_contact" value = "{{ company.hr_contact }}">
+        </div>
+        <div class = "form-group">
+            <label>Website</label>
+            <input type = "text" name = "website" value = "{{ company.website }}">
+        </div>
+        <button type = "submit" class = "save">Save Changes</button>
+        <a href = "/company/dashboard" class = "cancel">Cancel</a>
+    </form>
+</div>
+{% endblock %}
