@@ -366,7 +366,7 @@ def student_login():
             flash("Invalid student login!!")
             return redirect(url_for("student_login"))
         
-        session["user_id"] = existing_student.student_id
+        session["student_id"] = existing_student.student_id
         session["role"] = "student"
         flash("Logged in successfully! Welcome to your Student dashboard")
         return redirect(url_for("student_dashboard"))
@@ -396,7 +396,12 @@ def company_register():
             flash("Company already exists")
             return redirect(url_for("company_register"))
         
-        company = Company(company_name = name, company_email = email, company_password = password, hr_contact = hr_contact, website = website, approval_status = "PENDING")
+        company = Company(company_name = name, 
+                          company_email = email, 
+                          company_password = password, 
+                          hr_contact = hr_contact, 
+                          website = website, 
+                          approval_status = "PENDING")
         db.session.add(company)
         db.session.commit()
 
@@ -421,7 +426,7 @@ def company_login():
             flash("Approval not yet granted!")
             return redirect(url_for("company_login"))
         
-        session["user_id"] = existing_company.company_id
+        session["company_id"] = existing_company.company_id
         session["role"] = "company"
         flash("Logged in successfully! Welcome to your Company dashboard")
         return redirect(url_for("company_dashboard"))
@@ -433,8 +438,162 @@ def company_dashboard():
     if session.get("role") != "company":
         flash("Not a Company, login to continue!")
         return redirect(url_for("company_login"))
-    return render_template("company_dashboard.html")
+    
+    company_id = session.get("company_id")
+    company = Company.query.get(company_id)
+    pending_drives = Placement_Drive.query.filter_by(company_id = company_id, status = "PENDING").all()
+    ongoing_drives = Placement_Drive.query.filter_by(company_id = company_id, status = "APPROVED").all()
+    closed_drives = Placement_Drive.query.filter(Placement_Drive.company_id == company_id, Placement_Drive.status.in_(["COMPLETED", "CLOSED"])).all()
 
+    drive_application_counts = {}
+    all_drives = pending_drives + ongoing_drives + closed_drives
+    for drives in all_drives:
+        drive_application_counts[drives.drive_id] = Application.query.filter_by(drive_id = drives.drive_id).count()
+
+    return render_template("company_dashboard.html",
+                           company = company,
+                           pending_drives = pending_drives,
+                           ongoing_drives = ongoing_drives,
+                           closed_drives = closed_drives,
+                           drive_application_counts = drive_application_counts)
+
+@app.route("/company/drive/<action>/<int:drive_id>", methods = ["GET", "POST"])
+def company_drive_actions(drive_id, action):
+    if session.get("role") != "company":
+        flash("Not a Company, login to continue!")
+        return redirect(url_for("company_login"))
+    
+    existing_drive = Placement_Drive.query.get(drive_id)
+
+    if not existing_drive:
+        flash("Drive not found!")
+        return redirect(url_for("company_dashboard"))
+    
+    if existing_drive.company_id != session.get("company_id"):
+        flash("Unauthorised user!")
+        return redirect(url_for("company_dashboard"))
+    
+    if action == "delete":
+        db.session.delete(existing_drive)
+        flash("Drive deleted!")
+        db.session.commit()
+        return redirect(url_for("company_dashboard"))
+    
+    elif action == "close":
+        existing_drive.status = "CLOSED"
+        existing_drive.closed_on = datetime.now().strftime("%Y-%m-%d")
+        flash("Drive closed!")
+    
+    elif action == "edit":
+        if request.method == "POST":
+            existing_drive.job_title = request.form["job_title"]
+            existing_drive.job_description = request.form["job_description"]
+            existing_drive.eligiblity_criteria = request.form["eligibility_criteria"]
+            existing_drive.salary_range = request.form["salary_range"]
+            existing_drive.location = request.form["location"]
+            existing_drive.interview_mode = request.form["interview_mode"]
+            existing_drive.application_deadline = request.form["application_deadline"]
+            existing_drive.status = "PENDING"
+            
+            db.session.commit()
+            flash("Drive updated!")
+            return redirect(url_for("company_dashboard"))
+        
+        return render_template("edit_drive.html", drive = existing_drive)
+    
+    elif action == "view_applications":
+        applications = Application.query.filter_by(drive_id = drive_id).all()
+        return render_template("view_applications.html", drive = existing_drive, applications = applications)
+    
+    db.session.commit()
+    return redirect(url_for("company_dashboard"))
+
+@app.route("/company/application/<action>/<int:application_id>", methods = ["GET", "POST"])
+def company_application_actions(application_id, action):
+    if session.get("role") != "company":
+        flash("Not a Company, login to continue!")
+        return redirect(url_for("company_login"))
+    
+    existing_application = Application.query.get(application_id)
+
+    if not existing_application:
+        flash("Application not found!")
+        return redirect(url_for("company_dashboard"))
+    
+    if existing_application.drive.company_id != session.get("company_id"):
+        flash("Unauthorised user!")
+        return redirect(url_for("company_dashboard"))
+    
+    if action == "review":
+        if request.method == "POST":
+            new_status = request.form["status"]
+            existing_application.status = new_status
+
+            if new_status == "Selected":
+                already_placed = Placement.query.filter_by(student_id = existing_application.student_id, drive_id = existing_application.drive_id).first()
+                
+                if not already_placed:
+                    placement = Placement( 
+                        student_id = existing_application.student_id,
+                        drive_id = existing_application.drive_id,
+                        company_name = existing_application.drive.company_company_name,
+                        job_title = existing_application.drive.salary_range
+                    )
+                    db.session.add(placement)
+            db.session.commit()
+            flash("Application status updated!")
+            return redirect(url_for("company_drive_actions",
+                                    action = "view_applications",
+                                    drive_id = existing_application.drive_id))
+        return render_template("review_application.html", application = existing_application)
+    return redirect(url_for("company_dashboard"))
+
+@app.route("/company/create_drive", methods = ["GET", "POST"])
+def create_drive():
+    if session.get("role") != "company":
+        flash("Not a Company, login to continue!")
+        return redirect(url_for("company_login"))
+    
+    if request.method == "POST":
+        new_drive = Placement_Drive(
+            company_id = session.get("company_id"),
+            job_title = request.form["job_title"],
+            job_description = request.form["job_description"],
+            eligibility_criteria = request.form["eligibility_criteria"],
+            salary_range = request.form["salary_range"],
+            location = request.form["location"],
+            interview_mode = request.form["interview_mode"],
+            application_deadline = request.form["application_deadline"],
+            status = "PENDING"
+        )
+        db.session.add(new_drive)
+        db.session.commit()
+        flash("Drive created and waiting for admin approval!")
+        return redirect(url_for("company_dashboard"))
+    
+    return render_template("create_drive.html")
+
+@app.route("/company/edit_profile", methods = ["GET", "POST"])
+def company_edit_profile():
+    if session.get("role") != "company":
+        flash("Not a company, login to continue!")
+        return redirect(url_for("company_login"))
+    
+    existing_company = Company.query.get(session.get("company_id"))
+
+    if not existing_company:
+        flash("Company not found!")
+        return redirect(url_for("company_dashboard"))
+    
+    if request.method == "POST":
+        existing_company.company_name = request.form["company_name"]
+        existing_company.hr_contact = request.form["hr_contact"]
+        existing_company.website = request.form["website"]
+        db.session.commit()
+        flash("Profile updated successfully!")
+        return redirect(url_for("company_dashboard"))
+    
+    return render_template("edit_company_profile.html", company = existing_company)
 #--------------------------------------------------------LOGOUT_ROUTE--------------------------------------------------------#
 
 @app.route("/logout")
