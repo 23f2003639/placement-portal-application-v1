@@ -338,14 +338,19 @@ def student_register():
         resume_file = request.files["resume"]
 
         resume_filename = resume_file.filename
-        resume_file.save("static/resume" + resume_filename)
+        resume_file.save("static/resume/" + resume_filename)
 
         existing_student = Student.query.filter_by(student_email = email).first()
         if existing_student:
             flash("Student already exists")
             return redirect(url_for("student_register"))
         
-        student = Student(student_name = name, student_email = email, student_password = password, department = department, skills = skills, resume = resume_filename)
+        student = Student(student_name = name, 
+                          student_email = email, 
+                          student_password = password, 
+                          department = department, 
+                          skills = skills, 
+                          resume = resume_filename)
         db.session.add(student)
         db.session.commit()
 
@@ -378,8 +383,136 @@ def student_dashboard():
     if session.get("role") != "student":
         flash("Not a Student, login to continue!")
         return redirect(url_for("student_login"))
-    return render_template("student_dashboard.html")
+    
+    student_id = session.get("student_id")
+    student = Student.query.get(student_id)
+    approved_companies = Company.query.filter_by(approval_status = "APPROVED").all()
+    approved_drives = Placement_Drive.query.filter_by(status = "APPROVED").all()
+    my_applications = Application.query.filter_by(student_id = student_id).all()
+    applied_drive_ids = {app.drive_id for app in my_applications}
+    return render_template("student_dashboard.html",
+                           student = student,
+                           approved_companies = approved_companies,
+                           approved_drives = approved_drives,
+                           my_applications = my_applications,
+                           applied_drive_ids = applied_drive_ids)
 
+@app.route("/student/company/<int:company_id>")
+def student_view_company(company_id):
+    if session.get("role") != "student":
+        flash("Not a Student, login to continue!")
+        return redirect(url_for("student_login"))
+    
+    company = Company.query.get(company_id)
+
+    if not company or company.approval_status != "APPROVED":
+        flash("Company not found!")
+        return redirect(url_for("student_dashboard"))
+    
+    drives = Placement_Drive.query.filter_by(company_id = company_id, status = "APPROVED").all()
+
+    student_id = session.get("student_id")
+    applied_drive_ids = { app.drive_id for app in Application.query.filter_by(student_id = student_id).all()}
+    return render_template("student_company.html",
+                           company = company,
+                           drives = drives,
+                           applied_drive_ids = applied_drive_ids)
+
+@app.route("/student/view_drive/<int:drive_id>")
+def student_view_drive(drive_id):
+    if session.get("role") != "student":
+        flash("Not a Student, login to continue!")
+        return redirect(url_for("student_login"))
+    
+    drive = Placement_Drive.query.get(drive_id)
+
+    if not drive or drive.status != "APPROVED":
+        flash("Drive not found or not available!")
+        return redirect(url_for("student_dashboard"))
+    
+    student_id = session.get("student_id")
+    already_applied = Application.query.filter_by(student_id = student_id, drive_id = drive_id).first()
+
+    return render_template("view_drive.html",
+                           drive = drive,
+                           already_applied = already_applied)
+
+@app.route("/student/apply/<int:drive_id>")
+def student_apply(drive_id):
+    if session.get("role") != "student":
+        flash("Not a Student, login to continue!")
+        return redirect(url_for("student_login"))
+    
+    student_id = session.get("student_id")
+    student = Student.query.get(student_id)
+
+    if student.is_student_blacklisted:
+        flash("You are blacklisted and cannot apply for drives!")
+        return redirect(url_for("student_dashboard"))
+    
+    drive = Placement_Drive.query.get(drive_id)
+
+    if not drive or drive.status != "APPROVED":
+        flash("Drive not available!")
+        return redirect(url_for("student_dashboard"))
+    
+    already_applied = Application.query.filter_by(
+        student_id = student_id,
+        drive_id = drive_id
+    ).first()
+
+    if already_applied:
+        flash("You have already applied for this drive!")
+        return redirect(url_for("student_dashboard"))
+    
+    application = Application(
+        student_id = student_id,
+        drive_id = drive_id,
+        status = "Applied")
+    
+    flash("applied successfully!")
+    return redirect(url_for("student_dashboard"))
+
+@app.route("/student/edit_profile", methods = ["GET", "POST"])
+def student_edit_profile():
+    if session.get("role") != "student":
+        flash("Not a Student, login to continue!")
+        return redirect(url_for("student_login"))
+    
+    student = Student.query.get(session.get("student_id"))
+
+    if request.method == "POST":
+        student.student_name = request.form["student_name"]
+        student.student_email = request.form["student_email"]
+        student.department = request.form["department"]
+        student.skills = request.form["skills"]
+
+        resume_file = request.file.get("resume")
+        if resume_file and resume_file.filename != "":
+            resume_file.save("static/resume/" + resume_file.filename)
+            student.resume = resume_file.filename
+
+        db.session.commit()
+        flash("Profile updated successfully!")
+        return redirect(url_for("student_dashboard"))
+    
+    return render_template("edit_student_profile.html", student = student)
+
+@app.route("/student/application_history")
+def student_application_history():
+    if session.get("role") != "student":
+        flash("Not a Student, login to continue!")
+        return redirect(url_for("student_login"))
+    
+    student_id = session.get("student_id")
+    student = Student.query.get(student_id)
+    applications = Application.query.filter_by(student_id = student_id).all()
+    placements = Placement.query.filter_by(student_id = student_id).all()
+
+    return render_template("application_history.html",
+                           student = student,
+                           applications = applications,
+                           placements = placements)
 #--------------------------------------------------------COMPANY_ROUTES--------------------------------------------------------#
 
 @app.route("/company/register", methods = ["GET", "POST"])
