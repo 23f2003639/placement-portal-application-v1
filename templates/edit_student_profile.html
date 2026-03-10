@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    body
+    {
+        font-family: "Arial", sans-serif;
+    }
+
+    .container
+    {
+        max-width: 580px;
+        margin: 100px auto 40px;
+        padding: 20px; 
+    }
+
+    .back
+    {
+        font-size: 14px;
+        color: rgb(42, 202, 255);
+        text-decoration: none;
+        display: block;
+        margin-bottom: 16px;
+    }
+    
+    .card
+    {
+        background: white;
+        border-radius: 12px;
+        padding: 30px;
+        box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .card h2
+    {
+        font-size: 20px;
+        color: rgb(56, 56, 56);
+        margin-bottom: 22px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid #eee;
+    }
+
+    .field 
+    {
+        margin-bottom: 16px;
+    }
+
+    .field label
+    {
+        display: block;
+        font-size: 13px;
+        color: grey;
+        margin-bottom: 6px;
+        font-weight: bold;
+    }
+
+    .field input, .field textarea
+    {
+        width: 100%;
+        padding: 10px 12p;
+        border: 1px solid rgb(217, 217, 217);
+        border-radius: 8px;
+        font-size: 14px;
+        color: rgb(39, 39, 39);
+        box-sizing: border-box;
+    }
+
+    .field input:focus, .field textarea:focus
+    {
+        outline: none;
+        border-color: rgb(54, 181, 255);
+    }
+
+    .field .textarea
+    {
+        height: 80px;
+        resize: vertical;
+    }
+
+    .field .hint
+    {
+        font-size: 12px;
+        color: rgb(179, 179, 179);
+        margin-top: 4px;
+    }
+
+    .actions
+    {
+        display: flex;
+        gap: 12px;
+        margin-top: 22px;
+    }
+
+    .save, .cancel
+    {
+        padding: 10px 22px;
+        color: white;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 14px;
+        cursor: pointer;
+        border: none;
+        box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .save
+    {
+        background: rgb(19, 183, 68);
+    }
+
+    .cancel
+    {
+        background: rgb(144, 144, 144);
+    }
+</style>
+
+<div class = "container">
+    <a href = "/student/dashboard" class = "back">Back to Dashboard</a>
+
+    <div class = "card">
+        <h2>Edit Profile</h2>
+        <form method = "POST" action = "/student/edit_profile" enctype = "multipart/form-data">
+            <div class = "field">
+                <lavbel>Full Name</lavbel>
+                <input  type = "text" name = "student_name" value = "{{ student.student_name }}" required>
+            </div>
+            <div class = "field">
+                <label>Email</label>
+                <input type = "email" name = "student_email" value = "{{ student.student_email }}" required>
+            </div>
+            <div class = "field">
+                <label>Department</label>
+                <input type = "text" name = "department" value = "{{ student.department }}">
+            </div>
+            <div class = "field">
+                <label>Skills</label>
+                <textarea name = "skills">{{ student.skills }}</textarea>
+            </div>
+            <div class = "field">
+                <label>Upload Resume</label>
+                <input type = "file" name = "resume" accept=".pdf">
+                {% if student.resume %}
+                    <p class = "hint">Current: {{ student.resume }} - leave blank to keep existing</p>
+                {% endif %}
+            </div>
+            <div class = "actions">
+                <button type = "submit" class = "save">Save Changes</button>
+                <a href = "/student/dashboard" class = "cancel">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

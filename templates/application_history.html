@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    body
+    {
+        font-family: "Arial", sans-serif;
+    }
+
+    .container
+    {
+        max-width: 1000px;
+        margin: 100px auto 40px;
+        padding: 20px;
+    }
+
+    .header
+    {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+    }
+
+    .profile-strip
+    {
+        background: white;
+        border-radius: 10px;
+        padding: 16px 20px;
+        box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+        margin-bottom: 28px;
+    }
+
+    .section
+    {
+        margin-bottom: 40px;
+    }
+
+    .section h3
+    {
+        font-size: 17px;
+        padding-left: 10px;
+        margin-bottom: 12px;
+    }
+
+    table
+    {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    table th
+    {
+        background: #f4f6f9;
+        padding: 12px 14px;
+        text-align: left;
+        font-size: 14px;
+        color: rgb(86, 86, 86);
+    }
+
+    table td
+    {
+        padding: 12px 14px;
+        font-size: 12px;
+        color: #444;
+        border-top: 1px solid rgb(237, 237, 237);
+    }
+
+    .badge
+    {
+        padding: 3px 8px;
+        border-radius: 5px;
+        font-size: 12px;
+        color: white;
+    }
+
+    .badge-applied
+    {
+        background: rgb(37, 172, 255);
+    }
+
+    .badge-shortlisted
+    {
+        background: #ffd752;
+    }
+
+    .badge-selected
+    {
+        background: #23ff56;
+    }
+
+    .badge-rejected
+    {
+        background: #ff2c3e;
+    }
+
+    .empty
+    {
+        color: rgb(170, 170, 170);
+        font-size: 14px;
+    }
+
+    .back
+    {
+        font-size: 14px;
+        color: rgb(58, 180, 255);
+        text-decoration: none;
+    }
+
+</style>
+
+<div class = "container">
+    <div class = "header">
+        <h1>Application History</h1>
+        <a href = "/student/dashboard" class = "back">Back to Dashboard</a>
+    </div>
+    
+    <div class = "profile-strip">
+        <strong>{{ student.student_name }}</strong>
+        <br><br>
+        <p>{{ student.department }} | {{ student.student_email }} | {{ student.skills }}</p>
+    </div>
+
+    <div class = "section">
+        <h3>All Applications</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th><th>Job Title</th><th>Company</th><th>Interview Mode</th><th>Applied On</th><th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for app in applications %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ app.drive.job_title }}</td>
+                    <td>{{ app.drive.company_name }}</td>
+                    <td>{{ app.drive.interview_mode }}</td>
+                    <td>{{ app.applied_on }}</td>
+                    <td><span class = "badge badge-{{app.status | lower }}">{{ app.status }}</span></td>
+                </tr>
+                {% endfor %}
+                {% if applications | length == 0 %}
+                <tr><td colspan = "6" class = "empty">No applications yet.</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class = "section">
+        <h3>Placement History</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th><th>Company</th><th>Job Title</th><th>Salary</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in placements %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ p.company_name }}</td>
+                    <td>{{ p.job_title }}</td>
+                    <td>{{ p.salary }}</td>
+                </tr>
+                {% endfor %}
+                {% if placements | length == 0 %}
+                <tr><td colspan = "4" class = "empty">No placement records yet</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

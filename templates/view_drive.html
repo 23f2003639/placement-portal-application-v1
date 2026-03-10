@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    body
+    {
+        font-family: "Arial", sans-serif;
+    }
+
+    .container
+    {
+        max-width: 1000px;
+        margin: 100px auto 40px;
+        padding: 20px;
+    }
+
+    .card
+    {
+        background: rgb(252, 252, 252);
+        border-radius: 12px;
+        padding: 30px;
+        box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .card h2
+    {
+        font-size: 22px;
+        color: rgb(42, 42, 42);
+        margin-bottom: 6px;
+    }
+
+    .company-tag
+    {
+        display: inline-block;
+        background: rgb(229, 248, 255);
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 13px;
+        margin-bottom: 20px;
+    }
+
+    .info-row
+    {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        margin-bottom: 20px;
+    }
+
+    .info-item
+    {
+        font-size: 14px;
+        color: rgb(74, 74, 74);
+    }
+
+    .info-item strong
+    {
+        color: rgb(42, 41, 41);
+    }
+
+    .divider
+    {
+        border: none;
+        border-top: 1px solid rgb(234, 234, 234);
+        margin: 20px 0;
+    }
+
+    .label
+    {
+        font-size: 13px;
+        font-weight: bold;
+        color: rgb(105, 105, 105);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 6px;
+    }
+
+    .text-block
+    {
+        font-size: 14px;
+        color: rgb(63, 63, 63);
+        line-height: 1.7;
+        margin-bottom: 20px;
+    }
+
+    .btn
+    {
+        display: flex;
+        gap: 10px;
+        margin-top: 10px;
+    }
+
+    .apply, .applied, .back
+    {
+        display: inline-block;
+        padding: 12px 22px;
+        border-radius: 8px;
+        font-size: 14px;
+        text-decoration: none;
+        color: white;
+        box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+
+    }
+
+    .apply
+    {
+        background: rgb(20, 177, 20);
+    }
+
+    .applied
+    {
+        background: rgb(101, 101, 101);
+        cursor: not-allowed;
+    }
+
+    .back
+    {
+        background: rgb(119, 134, 147);
+    }
+
+</style>
+<div class = "container">
+    <div class = "card">
+        <h2>{{ drive.job_title }}</h2>
+        <span class = "company-tag">{{ drive.company.company_name }}</span>
+
+        <div class = "info-row">
+            <div class = "info-item"><strong>Location: {{ drive.location }}</strong></div>
+            <div class = "info-item"><strong>Salary: {{ drive.salary_range }}</strong></div>
+            <div class = "info-item"><strong>Interview Mode: {{ drive.interview_mode }}</strong></div>
+            <div class = "info-item"><strong>Deadline: {{ drive.application_deadline }}</strong></div>
+        </div>
+
+        <hr class = "divider">
+
+        <div class = "label">Job Description</div>
+        <div class = "text-block">{{ drive.job_description }}</div>
+        <div class = "label">Eligibility Criteria</div>
+        <div class = "text-block">{{ drive.eligibility_criteria or "Open to all" }}</div>
+
+        <div class = "btn">
+            {% if already_applied %}
+            <span class = "applied">Already Applied</span>
+            {% else %}
+            <a href = "/student/apply/{{ drive.drive_id }}" class = "apply">Apply Now</a>
+            {% endif %}
+            <a href = "/student/dashboard" class = "back">GO Back</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
