@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    body
+    {
+        font-family: Arial, sans-serif;
+    }
+
+    .container
+    {
+        max-width: 600px;
+        margin: 100px auto 40px;
+        padding: 20px;
+    }
+
+    .card
+    {
+        background: white;
+        border-radius: 12px;
+        padding: 30px;
+        box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .form-group
+    {
+        margin-bottom: 18px;
+    }
+
+    .form-group label
+    {
+        display: block;
+        font-size: 14px;
+        font-weight: bold;
+        color: rgb(54, 54, 54);
+        margin-bottom: 6px;
+    }
+
+    .form-group input
+    {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid rgb(231, 231, 231);
+        border-radius: 8px;
+        font-size: 14px;
+        background: rgb(241, 241, 241);
+    }
+
+    .form-group input:disabled
+    {
+        background: rgb(239, 239, 239)smoke;
+        color: rgb(141, 141, 141);
+        cursor: not-allowed;
+    }
+
+    .btn
+    {
+        display: flex;
+        gap: 10px;
+        margin-top: 24px;
+    }
+
+    .save, .back
+    {
+        display: inline-block;
+        padding: 10px 22px;
+        border-radius: 8px;
+        font-size: 14px;
+        text-decoration: none;
+        color: white;
+        cursor: pointer;
+        border: none;
+        box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .save
+    {
+        background: rgb(54, 209, 48);
+    }
+
+    .back
+    {
+        background: rgb(122, 122, 122);
+    }
+</style>
+<div class = "container">
+    <div class = "card">
+        <h2>Edit Student</h2>
+        <form method = "POST" action = "/admin/student/edit/{{ student.student_id }}">
+            <br>
+            <div class = "form-group">
+                <label>Student ID</label>
+                <input type = "text" value = "{{ student.student_id }}" disabled>
+            </div>
+            <div class = "form-group">
+                <label>Full Name</label>
+                <input type = "text" name = "student_name" value = "{{ student.student_name }}" required>
+            </div>
+            <div class = "form-group">
+                <label>Email</label>
+                <input type = "email" name = "student_email" value = "{{ student.student_email }}" required>
+            </div>
+            <div class = "form-group">
+                <label>Department</label>
+                <input type = "text" name = "department" value = "{{ student.department or '' }}">
+            </div>
+            <div class = "form-group">
+                <label>Skills</label>
+                <input type = "text" name = "skills" value = "{{ student.skills or '' }}">
+            </div>
+            <div class = "btn">
+                <button type = "submit" class = "save">Save Changes</button>
+                <a href = "/admin/dashboard" class = "back">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

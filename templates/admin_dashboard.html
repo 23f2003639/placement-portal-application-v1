@@ -115,7 +115,7 @@
 
     .view
     {
-        background: rgb(47, 216, 222);
+        background: rgb(175, 98, 98);
         color: white;
     }
 
@@ -127,18 +127,17 @@
 
     table 
     {
-        width:100%;
-        border-collapse:collapse;
-        background:#fff;
-        border:1px solid #ccc;
-        box-shadow:0px 4px 8px rgba(0, 0, 0, 0.2);
-        border-radius:12px;
-        overflow:hidden;
+        width :100%;
+        border-collapse :collapse;
+        background: rgb(255, 255, 255);
+        border: 1px solid rgb(220, 220, 220);
+        box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+        border-radius: 12px;
+        overflow: hidden;
     }
 
     table th, table td {
         padding: 15px;
-        border-bottom: 1px solid #ddd;
         text-align: center;
         font-size: 15px;
     }
@@ -157,8 +156,8 @@
         cursor: pointer;
         margin-left: 10px;
         font-size: 14px;
-        text-decoration: none;   /* removes underline */
-        color: white;            /* default text color */
+        text-decoration: none;  
+        color: white;            
     }
 
 </style>
@@ -168,7 +167,7 @@
     <div class="header">
         <h1>Welcome Admin!!</h1>
 
-        <form action="/admin_dashboard" method="GET" class="search-create">
+        <form action="/admin/dashboard" method="GET" class="search-create">
             <input type="text" name="query" value="{{ query }}" placeholder="Student, Company...">
             <button class="search-btn" type="submit">Search</button>
         </form>
@@ -388,18 +387,24 @@
                 {% for student in students %}
                 <tr>
                     <td>{{ student.student_name }}
-                        {% if student.is_student_blacklisted %}
-                            <span style="background:#ff3b3b; color:white; padding:4px 8px;
-                            border-radius:6px; font-size:12px;">
-                                ⚠ Blacklisted
-                            </span>
-                        {% endif %}
+                    {% if student.is_student_blacklisted %}
+                    <span style="background:#ff3b3b; color:white; padding:4px 8px;
+                    border-radius:6px; font-size:12px;">
+                    ⚠ Blacklisted
+                    </span>
+                    {% elif student.is_student_deactivated %}
+                    <span style="background:#313131; color:white; padding:4px 8px;
+                    border-radius:6px; font-size:12px;">
+                    ⚠ Deactivated
+                    </span>
+                    {% endif %}
                     </td>
                     <td>{{ student.student_email }}</td>
                     <td>{{ student.department }}</td>
                     <td class = "actions">
                         <a href = "/admin/student/edit/{{student.student_id}}" class = "edit">Edit</a>
                         <a href = "/admin/student/blacklist/{{ student.student_id }}" class = "blacklist">Blacklist</a>
+                        <a href = "/admin/student/deactivate/{{student.student_id}}" class = "deactivate">Deactivate</a>
                         <a href = "/admin/student/delete/{{student.student_id}}" class = "delete">Delete</a>
                     </td>
                 </tr>
@@ -438,7 +443,7 @@
                     <td>{{ drive.application_deadline }}</td>
                     <td class = "actions">
                         <a href = "/admin/drive/complete/{{ drive.drive_id }}" class = "complete">Mark Complete</a>
-                        <a href = "/admin/drive/view/{{ drive.drive_id }}" class = "view">View Details</a>
+                        <a href = "/admin/view_drive/{{ drive.drive_id }}" class = "view">View Details</a>
                     </td>
                 </tr>
                 {% endfor %}
@@ -493,6 +498,7 @@
                     <th>Company Name</th>
                     <th>Applied On</th>
                     <th>Status</th>
+                    <th>Action</th>
                 </tr>
             </thead>
             <tbody>
@@ -504,11 +510,14 @@
                     <td>{{ app.drive.company.company_name }}</td>
                     <td>{{ app.applied_on }}</td>
                     <td>{{ app.status}}</td>
+                    <td class = "actions">
+                        <a href = "/admin/application/view/{{ app.application_id }}" class = "view">View</a>
+                    </td>
                 </tr>
                 {% endfor %}
                 {% if all_applications | length == 0 %}
                 <tr>
-                <td colspan="6">No applications yet</td>
+                <td colspan="7">No applications yet</td>
                 </tr>
                 {% endif %}
             </tbody>

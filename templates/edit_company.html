@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    body
+    {
+        font-family: Arial, sans-serif;
+    }
+
+    .container
+    {
+        max-width: 600px;
+        margin: 100px auto 40px;
+        padding: 20px;
+    }
+
+    .card
+    {
+        background: white;
+        border-radius: 12px;
+        padding: 30px;
+        box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .form-group
+    {
+        margin-bottom: 18px;
+    }
+
+    .form-group label
+    {
+        display: block;
+        font-size: 14px;
+        font-weight: bold;
+        color: rgb(60, 60, 60);
+        margin-bottom: 6px;
+    }
+
+    .form-group input
+    {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid rgb(226, 226, 226);
+        border-radius: 8px;
+        font-size: 14px;
+        background: rgb(247, 247, 247);
+    }
+
+    .form-group input:disabled
+    {
+        background: rgb(238, 238, 238);
+        color: rgb(146, 146, 146);
+        cursor: not-allowed;
+    }
+
+    .btn
+    {
+        display: inline-block;
+        padding: 10px 22px;
+        margin-top: 24px;
+    }
+
+    .save, .back
+    {
+        display: inline-block;
+        padding: 10px 22px;
+        border-radius: 8px;
+        font-size: 14px;
+        text-decoration: none;
+        color: white;
+        border: none;
+        cursor: pointer;
+    }
+
+    .save
+    {
+        background: rgb(30, 207, 27);
+    }
+
+    .back
+    {
+        background: rgb(114, 114, 114);
+    }
+</style>
+<div class = "container">
+    <div class = "card">
+        <h2>Edit Company</h2><br>
+        <form method = "POST" action = "/admin/company/edit/{{ company.company_id }}">
+            <div class = "form-group">
+                <label>Company ID</label>
+                <input type = "text" value = "{{ company.company_id }}" disabled>
+            </div>
+            <div class = "form-group">
+                <label>Company Name</label>
+                <input type = "text" name = "company_name" value = "{{ company.company_name }}" required>
+            </div>
+            <div class = "form-group">
+                <label>Email</label>
+                <input type = "email" name = "company_email" value = "{{ company.company_email }}" required>
+            </div>
+            <div class = "form-group">
+                <label>HR Contact</label>
+                <input type = "text" name = "hr_contact" value = "{{ company.hr_contact or '' }}">
+            </div>
+            <div class = "form-group">
+                <label>Website</label>
+                <input type = "text" name = "website" value = "{{ company.website or '' }}">
+            </div>
+            <div class = "btn">
+                <button type = "submit" class = "save">Save Changes</button>
+                <a href = "/admin/dashboard" class = "back">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

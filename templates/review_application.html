@@ -9,7 +9,7 @@
     .container
     {
         max-width: 600px;
-        margin: 100px auto 40px auto;
+        margin: 40px auto;
         padding: 35px;
         border-radius: 12px;
         box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.1);
@@ -74,8 +74,9 @@
         margin-top: 20px;
     }
 
-    .a, .save
+    .a, .save, .resume, .back
     {
+        display: inline-block;
         padding: 12px 25px;
         color: white;
         border: none;
@@ -101,7 +102,7 @@
     }
 </style>
 
-<div class = "container">
+<div class = "container" style = "margin-top: 140px;">
     <h2>Student Application</h2>
 
     <div class = "info-group">
@@ -130,11 +131,6 @@
     </div>
 
     <div class = "info-group">
-        <span>Drive</span>
-        <span>{{ application.drive.job_title }}</span>
-    </div>
-
-    <div class = "info-group">
         <span>Applied On</span>
         <span>{{ application.applied_on }}</span>
     </div>
@@ -144,7 +140,12 @@
         <span><strong>{{ application.status }}</strong></span>
     </div>
 
-    <form method = "POST" action = "/company/review/{{ application.application_id }}">
+    {% if role == "admin" %}
+    <div class = "row">
+        <a href = "/admin/dashboard" class = "back">Back to Dashboard</a>
+    </div>
+    {% else %}
+    <form method = "POST" action = "/company/application/review/{{ application.application_id }}">
         <div class = "form-group">
             <select name = "status">
                 <option value = "Applied" {% if application.status == "Applied" %}selected{% endif %}>Applied</option>
@@ -157,10 +158,11 @@
         <div class = "row">
             <button type = "submit" class = "save">Save Status</button>
             {% if application.student.resume %}
-            <d href = "/static/resume/{{ application.student.resume }}" target = "_blank" class = "resume">View Resume</d>
+            <a href = "/static/resume/{{ application.student.resume }}" target = "_blank" class = "resume">View Resume</a>
             {% endif %}
-            <a href = "/company/applications/{{ application.drive_id }}" class = "back">Back</a>
+            <a href = "/company/drive/view_applications/{{ application.drive.drive_id }}" class = "back">Back</a>
         </div>
     </form>
+    {% endif %}
 </div>
 {% endblock %}

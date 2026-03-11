@@ -138,12 +138,15 @@
         <div class = "text-block">{{ drive.eligibility_criteria or "Open to all" }}</div>
 
         <div class = "btn">
-            {% if already_applied %}
+            {% if role == "admin" %}
+            <a href = "/admin/dashboard" class = back>Back to Dashboard</a>
+            {% elif already_applied %}
             <span class = "applied">Already Applied</span>
+            <a href = "/student/dashboard" class = "back">Go Back</a>
             {% else %}
             <a href = "/student/apply/{{ drive.drive_id }}" class = "apply">Apply Now</a>
+            <a href = "/student/dashboard" class = "back">Go Back</a>
             {% endif %}
-            <a href = "/student/dashboard" class = "back">GO Back</a>
         </div>
     </div>
 </div>

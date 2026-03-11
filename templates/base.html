@@ -2,26 +2,25 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Placement Portal</title>
-
-    <!-- Google Font (Apple-like clean font) -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
-
     <style>
-        * {
+        *
+        {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Inter', sans-serif;
+            font-family: Arial, sans-serif;
         }
 
-        body {
-            background: #ffffff;
-            color: #1d1d1f;
+        body
+        {
+            background: rgb(255, 255, 255);
+            color: rgb(16, 16, 18);
         }
 
-        /* NAVBAR */
-        .navbar {
+        .navbar
+        {
             width: 100%;
             padding: 18px 40px;
             display: flex;
@@ -29,130 +28,94 @@
             align-items: center;
             position: fixed;
             top: 0;
-            background: rgba(255,255,255,0.8);
-            backdrop-filter: blur(10px);
-            border-bottom: 1px solid #eee;
+            background: white;
+            border-bottom: 1px solid rgb(234, 234, 234);
             z-index: 1000;
         }
 
-        .logo {
-            font-size: 20px;
+        .logo
+        {
+            font-size: 18px;
             font-weight: 600;
         }
 
-        .nav-link {
+        .nav-link
+        {
             text-decoration: none;
-            color: #1d1d1f;
-            font-weight: 500;
+            color: rgb(16, 16, 18);
         }
 
-        /* HERO SECTION */
-        .hero {
+        .hero
+        {
             height: 100vh;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             text-align: center;
-            padding-top: 60px;
-
-            /* Soft Apple-like gradient */
-            background: linear-gradient(
-                180deg,
-                #ffffff 0%,
-                #f5f7fa 100%
-            );
         }
 
-        .hero h1 {
-            font-size: 56px;
+        .hero h1
+        {
+            font-size: 48px;
             font-weight: 700;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
         }
 
-        .hero p {
-            font-size: 20px;
-            color: #6e6e73;
-            margin-bottom: 40px;
+        .hero p
+        {
+            font-size: 18px;
+            color: rgb(105, 111, 119);
+            margin-bottom: 36px;
         }
 
-        /* BUTTONS */
-        .btn-group {
+        .btn-group
+        {
             display: flex;
-            gap: 20px;
+            gap: 16px;
         }
 
-        .btn {
-            padding: 14px 30px;
-            border-radius: 12px;
+        .btn
+        {
+            padding: 12px 26px;
+            border-radius: 10px;
             text-decoration: none;
-            font-size: 16px;
+            font-size: 15px;
             font-weight: 500;
-            transition: 0.3s ease;
         }
 
-        .btn-primary {
-            background: #0071e3;
+        .btn-primary
+        {
+            background: rgb(56, 115, 216);
             color: white;
+            box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
         }
 
-        .btn-primary:hover {
-            background: #005ecb;
-            transform: translateY(-2px);
+        .btn-primary:hover
+        {
+            background: rgb(51, 120, 240);  
+            color: white; 
         }
 
-        .btn-outline {
-            border: 1px solid #0071e3;
-            color: #0071e3;
-        }
-
-        .btn-outline:hover {
-            background: #0071e3;
-            color: white;
-            transform: translateY(-2px);
-        }
-
-        /* FOOTER */
-        .footer {
+        .footer
+        {
             text-align: center;
             padding: 20px;
-            color: #86868b;
+            color: rgb(116, 116, 140);
             font-size: 14px;
-            border-top: 1px solid #eee;
+            border-top: 1px solid rgb(234, 234, 234);
         }
     </style>
 </head>
 <body>
-
-    <div class="navbar">
-        <div class="logo">Placement Portal</div>
-        
-        <a href="/" class="nav-link">Home</a>
-    </div> 
-
-    <!-- <div class="navbar">
-        <a href="/">Home</a>
-
-        {% if session.get("role") == "admin" %}
-            | <a href="/admin/dashboard">Admin Dashboard</a>
-
-        {% elif session.get("role") == "student" %}
-            | <a href="/student/dashboard">Student Dashboard</a>
-
-        {% elif session.get("role") == "company" %}
-            | <a href="/company/dashboard">Company Dashboard</a>
-        {% endif %}
-
-        {% if session.get("user_id") %}
-            | <a href="/logout">Logout</a>
-        {% endif %}
-    </div>-->
-
-    {% block content %}{% endblock %}
-
-    <div class="footer">
-        © 2026 Placement Portal App
+    <div class = "navbar">
+        <div class = "logo">Placement Portal</div>
+        <a href = "/" class = "nav-link">Home</a>
     </div>
 
+    {% block content %}
+    {% endblock %}
+
+    <div class = "footer">© 23f2003639</div>
 </body>
 </html>

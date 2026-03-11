@@ -1,80 +1,106 @@
 {% extends "base.html" %}
 {% block content %}
+<style>
+    .container
+    {
+        max-width: 600px;
+        margin: 140px auto 40px;
+        padding: 20px;
+    }
 
-<div style="margin-top:80px; padding:20px;">
+    .card
+    {
+        background: white;
+        border-radius: 12px;
+        border: 1px solid rgb(217, 217, 217);
+        padding: 30px;
+        box-shadow: 0px 4x 8px rgba(0, 0, 0, 0.1);   
+    }
 
-<h2>{{ role.capitalize() }} Register</h2>
+    .h2
+    {
+        margin-bottom: 24px;
+        font-size: 20px;
+    }
 
-<form method="POST" enctype="multipart/form-data">
+    label
+    {
+        display: block;
+        font-size: 13px;
+        color: rgb(91, 91, 91);
+        margin-bottom: 5px;
+        margin-top: 14px;
+    }
 
-{% if role == "student" %}
+    input
+    {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid rgb(223, 223, 223);
+        border-radius: 8px;
+        font-size: 14px;
+    }
 
-<label>Name</label>
-<input type="text" name="name" required>
+    button
+    {
+        display: block;
+        margin: 20px auto 0;
+        padding: 11px 30px;
+        background: rgb(56, 115, 216);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 15px;
+        cursor: pointer;
+    }
 
-<br><br>
+    p
+    {
+        margin-top: 16px;
+        font-size: 14px;
+        color: rgb(91, 91, 91);
+    }
 
-<label>Email</label>
-<input type="email" name="email" required>
+    a
+    {
+        color: rgb(56, 115, 216);
+        text-decoration: none;
+    }
+</style>
+<div class = "container">
+    <div class = "card">
+        <h2>{{ role.capitalize() }} Register</h2>
+        <form method = "POST" enctype = "multipart/form-data">
+            {% if role == "student" %}
+            <label>Name</label>
+            <input type = "text" name = "name" required>
+            <label>Email</label>
+            <input type = "email" name = "email" required>
+            <label>Password</label>
+            <input type = "password" name = "password" required>
+            <label>Department</label>
+            <input type = "text" name = "department">
+            <label>Skills</label>
+            <input type = "text" name = "skills">
+            <label>Upload Resume</label>
+            <input type = "file" name = "resume" required>
 
-<br><br>
+            {% else %}
+            <label>Company Name</label>
+            <input type = "text" name = "name" required>
+            <label>Email</label>
+            <input type = "text" name = "email" required>
+            <label>Password</label>
+            <input type = "password" name = "password">
+            <label>HR Contact</label>
+            <input type = "text" name = "hr_contact" required>
+            <label>Company Website</label>
+            <input type = "text" name = "website">
+            {% endif %}
 
-<label>Password</label>
-<input type="password" name="password" required>
-
-<br><br>
-
-<label>Department</label>
-<input type="text" name="department" required>
-
-<br><br>
-
-<label>Skills</label>
-<input type="text" name="skills">
-
-<br><br>
-
-<label>Upload Resume</label>
-<input type="file" name="resume" required>
-
-{% else %}
-
-<label>Company Name</label>
-<input type="text" name="name" required>
-
-<br><br>
-
-<label>Email</label>
-<input type="email" name="email" required>
-
-<br><br>
-
-<label>Password</label>
-<input type="password" name="password" required>
-
-<br><br>
-
-<label>HR Contact</label>
-<input type = "text" name = "hr_contact" required>
-
-<br><br>
-
-<label>Company Website</label>
-<input type="text" name="website">
-
-{% endif %}
-
-<br><br>
-
-<button type="submit">Register</button>
-
-</form>
-
-<p>
-Already have an account?
-<a href="/{{ role }}/login">Login</a>
-</p>
-
+            <button type = "submit">Register</button>
+        </form>
+        <p>Already have an account? <a href = "/{{ role }}/login">Login</a></p>
+    </div>
 </div>
-
 {% endblock %}
