@@ -45,6 +45,7 @@ class Student(db.Model):
     skills = db.Column(db.String)
     resume = db.Column(db.String)
     is_student_blacklisted = db.Column(db.Boolean, default = False)
+    is_student_deactivated = db.Column(db.Boolean, default = False)
     applications = db.relationship("Application", back_populates = "student", cascade = "all, delete")
     placements = db.relationship("Placement", back_populates = "student", cascade = "all, delete")
 
@@ -132,7 +133,7 @@ def admin_login():
     
     return render_template("login.html", role = "admin")
 
-@app.route("/admin/dashboard")
+@app.route("/admin/dashboard", methods = ["GET", "POST"])
 def admin_dashboard():
     if session.get("role") != "admin":
         flash("Not an Admin, login to continue!")
@@ -158,7 +159,7 @@ def admin_dashboard():
     students = Student.query.all()
     pending_drives = Placement_Drive.query.filter_by(status = "PENDING").all()
     ongoing_drives = Placement_Drive.query.filter_by(status = "APPROVED").all()
-    completed_drives = Placement_Drive.query.filter_by(status = "COMPLETED").all()
+    completed_drives = Placement_Drive.query.filter(Placement_Drive.status.in_(["COMPLETED", "CLOSED"])).all()
     all_applications = Application.query.all()
     all_placements = Placement.query.all()
     
@@ -176,7 +177,7 @@ def admin_dashboard():
                            search_companies = search_companies,
                            total_students = Student.query.count(),
                            total_companies = Company.query.filter(Company.approval_status.not_in(["REJECTED"])).count(),
-                           total_drives = Placement_Drive.query.filter(Placement_Drive.status.not_in(["REJECTED", "COMPLETED"])).count(),
+                           total_drives = Placement_Drive.query.filter(Placement_Drive.status.not_in(["REJECTED"])).count(),
                            total_applications = Application.query.count())
 
 @app.route("/admin/company/<action>/<int:company_id>", methods = ['GET', 'POST'])
@@ -204,10 +205,6 @@ def admin_company_actions(company_id, action):
         existing_company.approval_status = "BLACKLISTED"
         flash("Company blacklisted!")
     
-    #elif action == "deactivate":
-        #existing_company.approval_status = "DEACTIVATED"
-        #flash("Company Deactivated")
-    
     elif action == "delete":
         db.session.delete(existing_company)
         flash("Company Deleted!")
@@ -227,7 +224,7 @@ def admin_company_actions(company_id, action):
     db.session.commit()
     return redirect(url_for("admin_dashboard"))
 
-@app.route("/admin/student/<action>/<int:student_id>")
+@app.route("/admin/student/<action>/<int:student_id>", methods = ["GET", "POST"])
 def admin_student_actions(student_id, action):
     if session.get("role") != "admin":
         flash("Not an Admin, login to continue!")
@@ -242,6 +239,10 @@ def admin_student_actions(student_id, action):
     if action == "blacklist":
         existing_student.is_student_blacklisted = True
         flash("Student Blacklisted!")
+
+    if action == "deactivate":
+        existing_student.is_student_deactivated = True
+        flash("Student Deactivated!")
     
     elif action == "delete":
         db.session.delete(existing_student)
@@ -251,8 +252,8 @@ def admin_student_actions(student_id, action):
         if request.method == "POST":
             existing_student.student_name = request.form["student_name"]
             existing_student.student_email = request.form["student_email"]
-            existing_student.student_department = request.form["department"]
-            existing_student.student_skills = request.form["skills"]
+            existing_student.department = request.form["department"]
+            existing_student.skills = request.form["skills"]
             db.session.commit()
             flash("Student updated successfully!")
             return redirect(url_for("admin_dashboard"))
@@ -262,7 +263,7 @@ def admin_student_actions(student_id, action):
     db.session.commit()
     return redirect(url_for("admin_dashboard"))
 
-@app.route("/admin/drive/<action>/<int:drive_id>")
+@app.route("/admin/drive/<action>/<int:drive_id>", methods = ["GET", "POST"])
 def admin_drive_actions(drive_id, action):
     if session.get("role") != "admin":
         flash("Not an Admin, login to continue!")
@@ -293,7 +294,7 @@ def admin_drive_actions(drive_id, action):
     db.session.commit()
     return redirect(url_for("admin_dashboard"))
 
-@app.route("/admin/application/<action>/<int:application_id>")
+@app.route("/admin/application/<action>/<int:application_id>", methods = ["GET", "POST"])
 def admin_application_action(application_id, action):
     if session.get("role") != "admin":
         flash("Not an Admin, login to continue!")
@@ -306,12 +307,12 @@ def admin_application_action(application_id, action):
         return redirect(url_for("admin_dashboard"))
     
     if action == "view":
-        return render_template("application_details.html", application = application_id)
+        return render_template("review_application.html", application = existing_application, role = "admin")
     
     return redirect(url_for("admin_dashboard"))
 
 
-@app.route("/admin/view_drive/<int:drive_id>")
+@app.route("/admin/view_drive/<int:drive_id>", methods = ["GET", "POST"])
 def view_details(drive_id):
     if session.get("role") != "admin":
         flash("Not an Admin, login to continue!")
@@ -323,7 +324,7 @@ def view_details(drive_id):
         flash("Drive not found!")
         return redirect(url_for("admin_dashboard"))
     
-    return render_template("view_details.html", drive = drive_id)
+    return render_template("view_drive.html", drive = existing_drive, already_applied=True, role="admin")
 
 #--------------------------------------------------------STUDENT_ROUTES--------------------------------------------------------#
 
@@ -369,6 +370,10 @@ def student_login():
 
         if not existing_student or existing_student.student_password != password:
             flash("Invalid student login!!")
+            return redirect(url_for("student_login"))
+        
+        if existing_student.is_student_blacklisted == True :
+            flash("Cannot Login!")
             return redirect(url_for("student_login"))
         
         session["student_id"] = existing_student.student_id
@@ -450,6 +455,10 @@ def student_apply(drive_id):
         flash("You are blacklisted and cannot apply for drives!")
         return redirect(url_for("student_dashboard"))
     
+    if student.is_student_deactivated:
+        flash("You are deactivated and cannot apply for drives!")
+        return redirect(url_for("student_dashboard"))
+    
     drive = Placement_Drive.query.get(drive_id)
 
     if not drive or drive.status != "APPROVED":
@@ -470,6 +479,9 @@ def student_apply(drive_id):
         drive_id = drive_id,
         status = "Applied")
     
+    db.session.add(application)
+    db.session.commit()
+    
     flash("applied successfully!")
     return redirect(url_for("student_dashboard"))
 
@@ -487,7 +499,7 @@ def student_edit_profile():
         student.department = request.form["department"]
         student.skills = request.form["skills"]
 
-        resume_file = request.file.get("resume")
+        resume_file = request.files.get("resume")
         if resume_file and resume_file.filename != "":
             resume_file.save("static/resume/" + resume_file.filename)
             student.resume = resume_file.filename
@@ -669,8 +681,9 @@ def company_application_actions(application_id, action):
                     placement = Placement( 
                         student_id = existing_application.student_id,
                         drive_id = existing_application.drive_id,
-                        company_name = existing_application.drive.company_company_name,
-                        job_title = existing_application.drive.salary_range
+                        company_name = existing_application.drive.company.company_name,
+                        job_title = existing_application.drive.job_title,
+                        salary = existing_application.drive.salary_range
                     )
                     db.session.add(placement)
             db.session.commit()
